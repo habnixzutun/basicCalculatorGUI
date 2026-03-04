@@ -76,7 +76,7 @@ public class Calculator extends JFrame {
         public void actionPerformed(ActionEvent e) {
             NumberButton button = (NumberButton) e.getSource();
             if (processStack.size() > 0 && processStack.get(processStack.size() - 1) instanceof Integer) {
-                processStack.set(processStack.size() - 1, (Integer) processStack.get(processStack.size() - 1) + button.value);
+                processStack.set(processStack.size() - 1, (Integer) processStack.get(processStack.size() - 1) * 10 + button.value);
             } else {
                 processStack.add(button.value);
             }
@@ -100,22 +100,32 @@ public class Calculator extends JFrame {
             ActionButton button = (ActionButton) e.getSource();
             processStack.add(button.getText());
             calcLabel.setText(calcLabel.getText() + button.getText());
-            // System.out.println(calcLabel.getText());
+            System.out.println(processStack);
         }
     }
 
     public class DelButtonListener implements ActionListener {
         @Override
         public void actionPerformed(ActionEvent e) {
+            if (processStack.size() > 0 && processStack.get(processStack.size() - 1) instanceof String) {
+                System.out.println("Removing operator" + processStack);
+                processStack.remove(processStack.size() - 1);
+            }
+            else if (processStack.size() > 0 && processStack.get(processStack.size() - 1) instanceof Integer) {
+                int lastNum = (Integer) processStack.get(processStack.size() - 1);
+                if (lastNum < 10) {
+                    processStack.remove(processStack.size() - 1);
+                } else {
+                    processStack.set(processStack.size() - 1, lastNum / 10);
+                }
+                System.out.println("Removing number" + processStack);
+            }
             String currentText = calcLabel.getText();
             if (currentText.length() > 0) {
-                if (processStack.size() > 0) {
-                    processStack.remove(processStack.size() - 1);
-                }
                 calcLabel.setText(currentText.substring(0, currentText.length() - 1));
             }
 
-            // System.out.println(calcLabel.getText());
+            System.out.println(processStack);
         }
     }
 
@@ -187,6 +197,16 @@ public class Calculator extends JFrame {
                     }
                 }
                 System.out.println(cProcessStack);
+            }
+            for (Object o : cProcessStack) {
+                if (o instanceof Integer) {
+                    int num = (Integer) o;
+                    if (num < 0) {
+                        processStack.clear();
+                        calcLabel.setText("");
+                        JOptionPane.showMessageDialog(null, "You hit an Integer Overflow", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
             }
         }
     }
